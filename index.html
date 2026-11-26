@@ -3,101 +3,222 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Remote Signage Firebase - SDN 2 Hikun</title>
+  <title>Signage Control Center — SD Negeri 2 Hikun</title>
   <style>
+    :root {
+      --bg-base: #0a1120;
+      --bg-surface: #111c33;
+      --bg-input: #070d19;
+      --border-subtle: rgba(212, 175, 55, 0.22);
+      --border-focus: #eab308;
+      --accent-gold: #eab308;
+      --accent-blue: #2563eb;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --danger: #dc2626;
+      --success: #059669;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { 
-      font-family: system-ui, -apple-system, sans-serif; 
-      background: linear-gradient(135deg, #022c22 0%, #064e3b 50%, #022c22 100%); 
-      color: #ecfdf5; padding: 14px; min-height: 100vh;
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      padding: 16px;
+      min-height: 100vh;
+      line-height: 1.45;
     }
-    .header-box { text-align: center; margin-bottom: 14px; }
-    .header-title { font-size: 17px; color: #fbbf24; font-weight: 800; }
-    .header-sub { font-size: 11px; color: #34d399; font-weight: 600; }
-    .card { 
-      background: rgba(6, 78, 59, 0.65); border: 1px solid rgba(52, 211, 153, 0.3); 
-      padding: 14px; border-radius: 12px; margin-bottom: 12px; 
-      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-    }
-    h2 { 
-      color: #34d399; margin-bottom: 10px; font-size: 13px; 
-      border-bottom: 1px solid rgba(52, 211, 153, 0.25); padding-bottom: 6px; 
+    .container { max-width: 540px; margin: 0 auto; padding-bottom: 24px; }
+    .header {
       display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 16px; background: var(--bg-surface);
+      border: 1px solid var(--border-subtle); border-radius: 12px;
+      margin-bottom: 16px;
     }
-    label { display: block; font-size: 11px; color: #a7f3d0; margin: 8px 0 4px; font-weight: 700; text-transform: uppercase; }
-    input, textarea, select { 
-      width: 100%; padding: 9px 10px; background: rgba(2, 44, 34, 0.85); 
-      border: 1px solid rgba(52, 211, 153, 0.35); color: #fff; border-radius: 6px; font-size: 12px;
+    .header-brand h1 { font-size: 15px; font-weight: 700; color: var(--accent-gold); letter-spacing: 0.4px; }
+    .header-brand p { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 600; color: #34d399;
+      background: rgba(16, 185, 129, 0.12); padding: 4px 10px;
+      border-radius: 999px; border: 1px solid rgba(16, 185, 129, 0.25);
     }
-    .btn-submit { 
-      background: linear-gradient(135deg, #059669, #10b981); color: white; border: none; 
-      width: 100%; padding: 14px; border-radius: 10px; font-weight: 800; font-size: 14px; 
-      cursor: pointer; text-transform: uppercase; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
     }
-    .btn-mini { background: #059669; color: white; border: none; padding: 5px 10px; border-radius: 5px; font-size: 10px; cursor: pointer; font-weight: bold; }
-    .btn-del { background: #dc2626; }
-    .dynamic-row { display: flex; gap: 6px; margin-bottom: 6px; }
-    #notif-box { display: none; padding: 10px; border-radius: 8px; font-weight: bold; text-align: center; margin-bottom: 12px; font-size: 12px; }
-    #login-screen { position: fixed; inset: 0; background: #022c22; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 10px; margin-bottom: 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .card-title { font-size: 13px; font-weight: 700; color: var(--accent-gold); text-transform: uppercase; letter-spacing: 0.5px; }
+    label { display: block; font-size: 11px; font-weight: 600; color: var(--text-secondary); margin: 10px 0 5px; }
+    input, textarea, select {
+      width: 100%; padding: 10px 12px;
+      background: var(--bg-input);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: var(--text-primary);
+      border-radius: 8px; font-size: 13px;
+      transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--border-focus); }
+    .btn-primary {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, #d97706, #eab308);
+      color: #0a1120; border: none; border-radius: 10px;
+      font-weight: 800; font-size: 13px; letter-spacing: 0.6px;
+      text-transform: uppercase; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(234, 179, 8, 0.25);
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-sm {
+      background: rgba(37, 99, 235, 0.2); color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      padding: 6px 11px; border-radius: 6px;
+      font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .btn-danger {
+      background: rgba(220, 38, 38, 0.18); color: #fca5a5;
+      border: 1px solid rgba(220, 38, 38, 0.35);
+    }
+    .row-flex { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .item-box {
+      background: rgba(7, 13, 25, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 8px; padding: 10px; margin-bottom: 8px;
+    }
+    .tag {
+      display: inline-block; font-size: 10px; font-weight: 700;
+      padding: 2px 7px; border-radius: 4px; margin-bottom: 6px;
+      background: rgba(234, 179, 8, 0.15); color: var(--accent-gold);
+    }
+    .archive-list {
+      max-height: 120px; overflow-y: auto;
+      background: var(--bg-input); border-radius: 8px;
+      padding: 6px 10px; border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .archive-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 6px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      font-size: 12px; color: var(--text-secondary);
+    }
+    .archive-item:last-child { border-bottom: none; }
+    #toast {
+      display: none; padding: 11px 14px; border-radius: 8px;
+      font-size: 12px; font-weight: 600; text-align: center;
+      margin-bottom: 14px;
+    }
+    #login-screen {
+      position: fixed; inset: 0; background: var(--bg-base); z-index: 9999;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px;
+    }
+    .login-card {
+      width: 100%; max-width: 340px; background: var(--bg-surface);
+      border: 1px solid var(--border-subtle); border-radius: 14px;
+      padding: 24px; text-align: center;
+    }
+    .helper-text { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
   </style>
 </head>
 <body>
 
+  <!-- AUTHENTICATION OVERLAY -->
   <div id="login-screen">
-    <h2 style="border:none; font-size:18px; color:#fbbf24;">🔐 KONTROL SIGNAGE SDN 2 HIKUN</h2>
-    <p style="font-size:12px; color:#a7f3d0; margin-bottom:15px;">Masukkan PIN Akses Kepala Sekolah / Operator</p>
-    <input type="password" inputmode="numeric" id="pinInput" placeholder="Masukkan PIN..." onkeydown="if(event.key==='Enter') cekPin()" style="max-width:250px; text-align:center; font-size:16px; margin-bottom:10px;">
-    <button type="button" class="btn-submit" style="max-width:250px;" onclick="cekPin()">MASUK REMOTE</button>
+    <div class="login-card">
+      <div style="font-size: 15px; font-weight: 800; color: var(--accent-gold); margin-bottom: 4px;">SD NEGERI 2 HIKUN</div>
+      <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 18px;">Digital Signage Control Panel</div>
+      <input type="password" inputmode="numeric" id="pinInput" placeholder="Masukkan PIN Akses" onkeydown="if(event.key==='Enter') cekPin()" style="text-align:center; font-size:15px; letter-spacing:3px; margin-bottom:12px;">
+      <button type="button" class="btn-primary" onclick="cekPin()">Masuk</button>
+    </div>
   </div>
 
-  <div class="header-box">
-    <div class="header-title">⚡ COMMAND CENTER FIREBASE</div>
-    <div class="header-sub">SD Negeri 2 Hikun • Real-Time Instant Sync</div>
+  <div class="container">
+    <div class="header">
+      <div class="header-brand">
+        <h1>SD NEGERI 2 HIKUN</h1>
+        <p>Digital Signage Control Center</p>
+      </div>
+      <div class="status-pill"><span class="status-dot"></span> Online</div>
+    </div>
+
+    <div id="toast"></div>
+
+    <!-- 1. REMOTE MEDIA & VIDEO -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Pemutar Video & Audio</span>
+        <button type="button" class="btn-sm btn-danger" onclick="hentikanMediaSekarang()">Hentikan Tayangan</button>
+      </div>
+      
+      <label>Pilih Tayangan</label>
+      <select id="selectLagu" onchange="toggleCustomInput()">
+        <option value="STANDBY">Standby (Tidak Memutar)</option>
+        <option value="PRESET_0745">Lagu Indonesia Raya (Video)</option>
+        <option value="TEST_TABALONG">Mars Tabalong Smart (Video)</option>
+        <option value="CUSTOM">Link Video / Audio Custom (Drive / MP4 / MP3)</option>
+      </select>
+
+      <div id="customMediaBox" style="display:none;">
+        <label>URL Media Custom (Google Drive / MP4 / MP3)</label>
+        <input type="text" id="inCustomLagu" placeholder="https://drive.google.com/file/d/...">
+        <div class="helper-text">Mendukung link berbagi Google Drive (video/audio) maupun direct URL.</div>
+      </div>
+
+      <label style="margin-top:14px;">Koleksi Preset Video Sekolah</label>
+      <div id="presetVideoContainer"></div>
+      <button type="button" class="btn-sm" style="margin-top:4px;" onclick="tambahPresetVideo('', '')">+ Tambah Preset Video</button>
+    </div>
+
+    <!-- 2. INFORMASI DARURAT / DINAS -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Pengumuman Pop-Up</span>
+        <button type="button" class="btn-sm btn-danger" onclick="document.getElementById('inIsiDarurat').value='STANDBY'">Tutup di TV</button>
+      </div>
+      <label>Judul Pengumuman</label>
+      <input type="text" id="inJudulDarurat" value="INFORMASI SEKOLAH">
+      <label>Isi Pesan (Ketik STANDBY untuk menonaktifkan)</label>
+      <textarea id="inIsiDarurat" rows="2">STANDBY</textarea>
+
+      <label>Riwayat Pengumuman</label>
+      <div class="archive-list" id="boxHistoriDarurat"></div>
+    </div>
+
+    <!-- 3. RUNNING TEXT -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Teks Berjalan (Running Text)</span>
+      </div>
+      <div id="runningTextContainer"></div>
+      <button type="button" class="btn-sm" style="margin-top:4px;" onclick="tambahBarisRunning('', '', '', true)">+ Tambah Baris Teks</button>
+
+      <label style="margin-top:14px;">Arsip Teks Sebelumnya</label>
+      <div class="archive-list" id="boxHistoriText"></div>
+    </div>
+
+    <!-- 4. SLIDE MEDIA (GAMBAR & VIDEO) -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Slide Utama (Gambar & Video)</span>
+      </div>
+      <div id="slideContainer"></div>
+      <button type="button" class="btn-sm" style="margin-top:6px;" onclick="tambahBarisSlide('')">+ Tambah Slide Media</button>
+      <div class="helper-text" style="margin-top:8px;">Mendukung link Google Drive (foto maupun video MP4), direct image, dan direct video.</div>
+    </div>
+
+    <button type="button" id="btnSubmit" class="btn-primary" onclick="kirimKeFirebase()">Simpan & Terapkan ke TV</button>
   </div>
-
-  <div id="notif-box"></div>
-
-  <div class="card">
-    <h2><span>🎵 REMOTE LAGU / VIDEO</span></h2>
-    <label>Perintah Tayang TV:</label>
-    <select id="selectLagu">
-      <option value="STANDBY">⛔ STANDBY (Matikan)</option>
-      <option value="PRESET_0745">🇮🇩 Putar Indonesia Raya</option>
-      <option value="TEST_TABALONG">🏙️ Putar Tabalong Smart</option>
-      <option value="CUSTOM">🔗 Custom URL (Google Drive / MP4 / MP3)</option>
-    </select>
-    <label>URL Audio / Video Custom:</label>
-    <input type="text" id="inCustomLagu" placeholder="Tempel link Google Drive atau URL mp3/mp4...">
-  </div>
-
-  <div class="card">
-    <h2>
-      <span>🔔 PESAN DARURAT / DINAS</span>
-      <button type="button" class="btn-mini btn-del" onclick="document.getElementById('inIsiDarurat').value='STANDBY'">OFF (STANDBY)</button>
-    </h2>
-    <label>Judul Pesan:</label>
-    <input type="text" id="inJudulDarurat" value="INFORMASI PENTING">
-    <label>Isi Pesan (Ketik "STANDBY" untuk menutup di TV):</label>
-    <textarea id="inIsiDarurat" rows="2">STANDBY</textarea>
-  </div>
-
-  <div class="card">
-    <h2>📢 RUNNING TEXT BAWAH</h2>
-    <label>Teks Pengumuman Berjalan:</label>
-    <textarea id="inRunningText" rows="3" placeholder="Pisahkan antar pengumuman dengan tanda ◆"></textarea>
-  </div>
-
-  <div class="card">
-    <h2>🖼️ SLIDE GAMBAR / VIDEO UTAMA</h2>
-    <div id="slideContainer"></div>
-    <button type="button" class="btn-mini" style="margin-top:6px;" onclick="tambahBarisSlide('')">➕ Tambah Slide</button>
-  </div>
-
-  <button type="button" id="btnSubmit" class="btn-submit" onclick="kirimKeFirebase()">🚀 KIRIM REAL-TIME KE TV</button>
 
   <script>
     const FIREBASE_DB_URL = "https://signage-sdn2hikun-default-rtdb.asia-southeast1.firebasedatabase.app/signage_sdn2hikun.json";
     const PIN_RAHASIA = "1234";
+
+    let historiDaruratList = [];
+    let historiTextList = [];
 
     function cekPin() {
       var val = document.getElementById('pinInput').value.trim();
@@ -106,7 +227,7 @@
         document.getElementById('login-screen').style.display = "none";
         muatDataAwal();
       } else {
-        alert("❌ PIN Salah!");
+        alert("PIN tidak valid.");
       }
     }
 
@@ -115,24 +236,152 @@
       window.onload = muatDataAwal;
     }
 
-    function konversiLinkDrive(url) {
+    function toggleCustomInput() {
+      var val = document.getElementById('selectLagu').value;
+      document.getElementById('customMediaBox').style.display = (val === "CUSTOM") ? "block" : "none";
+    }
+
+    function normalisasiUrlMedia(url) {
       if (!url) return "";
       var u = url.trim();
       if (u.indexOf("drive.google.com") !== -1 || u.indexOf("docs.google.com") !== -1) {
         var match = u.match(/[-\w]{25,}/);
         if (match && match[0]) {
-          return "https://drive.google.com/uc?export=download&id=" + match[0] + "&file=.mp4";
+          return "https://drive.google.com/file/d/" + match[0] + "/view";
         }
       }
       return u;
     }
 
+    function tambahPresetVideo(nama, url) {
+      var container = document.getElementById('presetVideoContainer');
+      var div = document.createElement('div');
+      div.className = 'item-box preset-row';
+      div.innerHTML =
+        '<div class="row-flex" style="margin-bottom:6px;">' +
+          '<input type="text" class="preset-nama" value="' + (nama || '').replace(/"/g, '&quot;') + '" placeholder="Judul Video (misal: Mars PGRI)">' +
+          '<button type="button" class="btn-sm" onclick="putarPresetIni(this)">Putar</button>' +
+          '<button type="button" class="btn-sm btn-danger" onclick="this.parentElement.parentElement.remove()">Hapus</button>' +
+        '</div>' +
+        '<input type="text" class="preset-url" value="' + (url || '').replace(/"/g, '&quot;') + '" placeholder="Link Google Drive / MP4...">';
+      container.appendChild(div);
+    }
+
+    function putarPresetIni(btnEl) {
+      var box = btnEl.closest('.preset-row');
+      var url = box.querySelector('.preset-url').value.trim();
+      if (!url) {
+        tampilkanToast("Masukkan URL video terlebih dahulu.", true);
+        return;
+      }
+      document.getElementById('selectLagu').value = "CUSTOM";
+      document.getElementById('inCustomLagu').value = url;
+      toggleCustomInput();
+      kirimKeFirebase();
+    }
+
+    function hentikanMediaSekarang() {
+      document.getElementById('selectLagu').value = "STANDBY";
+      toggleCustomInput();
+      kirimKeFirebase();
+    }
+
+    function tambahBarisRunning(tgl, jam, teks, isBaru) {
+      var container = document.getElementById('runningTextContainer');
+      var nomor = container.children.length + 1;
+      var div = document.createElement('div');
+      div.className = 'item-box text-box-group';
+
+      var badgeText = isBaru ? "BARIS BARU" : "AKTIF #" + nomor;
+      var teksAman = (teks || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+      div.innerHTML =
+        '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">' +
+          '<span class="tag" style="margin:0;">' + badgeText + '</span>' +
+          '<button type="button" class="btn-sm btn-danger" style="padding:3px 8px;" onclick="this.closest(\'.text-box-group\').remove()">Hapus</button>' +
+        '</div>' +
+        '<div class="row-flex">' +
+          '<input type="date" class="item-tgl" value="' + (tgl || '') + '">' +
+          '<input type="time" class="item-jam" value="' + (jam || '') + '">' +
+        '</div>' +
+        '<textarea class="item-teks" rows="2" placeholder="Tulis teks pengumuman...">' + teksAman + '</textarea>';
+
+      container.appendChild(div);
+    }
+
     function tambahBarisSlide(val) {
       var container = document.getElementById('slideContainer');
       var div = document.createElement('div');
-      div.className = 'dynamic-row';
-      div.innerHTML = '<input type="text" class="slide-input" value="' + (val || '') + '" placeholder="Link Drive / Gambar / MP4..."><button type="button" class="btn-mini btn-del" onclick="this.parentElement.remove()">🗑️</button>';
+      div.className = 'row-flex';
+      div.innerHTML =
+        '<input type="text" class="slide-input" value="' + (val || '').replace(/"/g, '&quot;') + '" placeholder="Link Google Drive / Gambar / MP4...">' +
+        '<button type="button" class="btn-sm btn-danger" onclick="this.parentElement.remove()">Hapus</button>';
       container.appendChild(div);
+    }
+
+    function renderHistori() {
+      var boxD = document.getElementById('boxHistoriDarurat');
+      if (!historiDaruratList || historiDaruratList.length === 0) {
+        boxD.innerHTML = '<div class="archive-item">Belum ada riwayat.</div>';
+      } else {
+        boxD.innerHTML = historiDaruratList.map(function(item, idx) {
+          return '<div class="archive-item">' +
+            '<span style="flex:1;"><strong style="color:#f8fafc;">' + item.judul + '</strong>: ' + item.isi + '</span>' +
+            '<div style="display:flex; gap:4px;">' +
+              '<button type="button" class="btn-sm" onclick="pakaiDarurat(' + idx + ')">Gunakan</button>' +
+              '<button type="button" class="btn-sm btn-danger" onclick="hapusHistoriDarurat(' + idx + ')">Hapus</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      var boxT = document.getElementById('boxHistoriText');
+      if (!historiTextList || historiTextList.length === 0) {
+        boxT.innerHTML = '<div class="archive-item">Arsip kosong.</div>';
+      } else {
+        boxT.innerHTML = historiTextList.map(function(teks, idx) {
+          return '<div class="archive-item">' +
+            '<span style="flex:1;">' + teks + '</span>' +
+            '<div style="display:flex; gap:4px;">' +
+              '<button type="button" class="btn-sm" onclick="pakaiArsipText(' + idx + ')">Tambah</button>' +
+              '<button type="button" class="btn-sm btn-danger" onclick="hapusHistoriText(' + idx + ')">Hapus</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+    }
+
+    function pakaiDarurat(idx) {
+      var item = historiDaruratList[idx];
+      if (!item) return;
+      document.getElementById('inJudulDarurat').value = item.judul;
+      document.getElementById('inIsiDarurat').value = item.isi;
+    }
+
+    function hapusHistoriDarurat(idx) {
+      historiDaruratList.splice(idx, 1);
+      renderHistori();
+    }
+
+    function pakaiArsipText(idx) {
+      var teks = historiTextList[idx];
+      if (!teks) return;
+      tambahBarisRunning('', '', teks, true);
+    }
+
+    function hapusHistoriText(idx) {
+      historiTextList.splice(idx, 1);
+      renderHistori();
+    }
+
+    function tampilkanToast(pesan, isError) {
+      var toast = document.getElementById('toast');
+      toast.style.display = "block";
+      toast.style.background = isError ? "rgba(220, 38, 38, 0.2)" : "rgba(5, 150, 105, 0.2)";
+      toast.style.border = isError ? "1px solid rgba(220, 38, 38, 0.5)" : "1px solid rgba(16, 185, 129, 0.5)";
+      toast.style.color = isError ? "#fca5a5" : "#6ee7b7";
+      toast.innerText = pesan;
+      setTimeout(function() { toast.style.display = "none"; }, 4000);
     }
 
     function muatDataAwal() {
@@ -140,58 +389,132 @@
         .then(function(r) { return r.json(); })
         .then(function(data) {
           if (!data) {
-            tambahBarisSlide("");
+            tambahBarisRunning('', '', '', true);
+            tambahBarisSlide('');
+            renderHistori();
             return;
           }
+
           document.getElementById('selectLagu').value = data.PUTAR_LAGU || "STANDBY";
           document.getElementById('inCustomLagu').value = data.CUSTOM_LAGU_URL || "";
-          
+          toggleCustomInput();
+
+          var contPreset = document.getElementById('presetVideoContainer');
+          contPreset.innerHTML = "";
+          if (data.VIDEO_PRESETS && Array.isArray(data.VIDEO_PRESETS)) {
+            data.VIDEO_PRESETS.forEach(function(p) { tambahPresetVideo(p.nama, p.url); });
+          }
+
           if (data.INFO_DARURAT && data.INFO_DARURAT !== "STANDBY") {
             var parts = data.INFO_DARURAT.split("|");
-            document.getElementById('inJudulDarurat').value = parts[0] ? parts[0].trim() : "INFORMASI PENTING";
+            document.getElementById('inJudulDarurat').value = parts[0] ? parts[0].trim() : "INFORMASI SEKOLAH";
             document.getElementById('inIsiDarurat').value = parts[1] ? parts[1].trim() : data.INFO_DARURAT;
           } else {
             document.getElementById('inIsiDarurat').value = "STANDBY";
           }
 
-          document.getElementById('inRunningText').value = data.RUNNING_TEXT || "";
-          
-          var cont = document.getElementById('slideContainer');
-          cont.innerHTML = "";
-          if (data.SLIDE_IMAGES && Array.isArray(data.SLIDE_IMAGES)) {
+          var contRun = document.getElementById('runningTextContainer');
+          contRun.innerHTML = "";
+          if (data.RUNNING_ITEMS && Array.isArray(data.RUNNING_ITEMS) && data.RUNNING_ITEMS.length > 0) {
+            data.RUNNING_ITEMS.forEach(function(item) {
+              tambahBarisRunning(item.tgl || '', item.jam || '', item.teks || '', false);
+            });
+          } else if (data.RUNNING_TEXT) {
+            data.RUNNING_TEXT.split("◆").forEach(function(teks) {
+              if (teks.trim() !== "") tambahBarisRunning('', '', teks.trim(), false);
+            });
+          } else {
+            tambahBarisRunning('', '', '', true);
+          }
+
+          historiDaruratList = Array.isArray(data.HISTORI_DARURAT) ? data.HISTORI_DARURAT : [];
+          historiTextList = Array.isArray(data.HISTORI_TEXT) ? data.HISTORI_TEXT : [];
+          renderHistori();
+
+          var contSlide = document.getElementById('slideContainer');
+          contSlide.innerHTML = "";
+          if (data.SLIDE_IMAGES && Array.isArray(data.SLIDE_IMAGES) && data.SLIDE_IMAGES.length > 0) {
             data.SLIDE_IMAGES.forEach(function(url) { tambahBarisSlide(url); });
           } else {
             tambahBarisSlide("");
           }
         })
-        .catch(function() { tambahBarisSlide(""); });
+        .catch(function() {
+          tambahBarisRunning('', '', '', true);
+          tambahBarisSlide('');
+          renderHistori();
+        });
     }
 
     function kirimKeFirebase() {
       var btn = document.getElementById('btnSubmit');
-      var notif = document.getElementById('notif-box');
       btn.disabled = true;
-      btn.innerText = "⏳ MENGIRIM KE TV...";
+      btn.innerText = "Menyimpan...";
 
       var isiDarurat = document.getElementById('inIsiDarurat').value.trim();
       var judulDarurat = document.getElementById('inJudulDarurat').value.trim();
-      var gabungDarurat = (isiDarurat.toUpperCase() === "STANDBY" || isiDarurat === "") 
-                          ? "STANDBY" 
+      var gabungDarurat = (isiDarurat.toUpperCase() === "STANDBY" || isiDarurat === "")
+                          ? "STANDBY"
                           : judulDarurat + " | " + isiDarurat;
+
+      if (gabungDarurat !== "STANDBY") {
+        if (historiDaruratList.length === 0 || historiDaruratList[0].isi !== isiDarurat) {
+          historiDaruratList.unshift({ judul: judulDarurat, isi: isiDarurat });
+          if (historiDaruratList.length > 10) historiDaruratList = historiDaruratList.slice(0, 10);
+        }
+      }
+
+      var arrPresets = [];
+      document.querySelectorAll('.preset-row').forEach(function(row) {
+        var namaVal = row.querySelector('.preset-nama').value.trim();
+        var urlVal = normalisasiUrlMedia(row.querySelector('.preset-url').value);
+        if (urlVal !== "") {
+          arrPresets.push({ nama: namaVal || "Video Sekolah", url: urlVal });
+        }
+      });
+
+      var arrRunningItems = [];
+      var arrTextFormatted = [];
+      document.querySelectorAll('.text-box-group').forEach(function(grp) {
+        var tglVal = grp.querySelector('.item-tgl').value;
+        var jamVal = grp.querySelector('.item-jam').value;
+        var teksVal = grp.querySelector('.item-teks').value.trim();
+
+        if (teksVal !== "") {
+          arrRunningItems.push({ tgl: tglVal, jam: jamVal, teks: teksVal });
+          var tglStr = tglVal ? "[" + tglVal + "] " : "";
+          var jamStr = jamVal ? " (" + jamVal + " WITA)" : "";
+          arrTextFormatted.push(tglStr + teksVal + jamStr);
+
+          if (historiTextList.indexOf(teksVal) === -1) {
+            historiTextList.unshift(teksVal);
+          }
+        }
+      });
+
+      if (historiTextList.length > 15) historiTextList = historiTextList.slice(0, 15);
+
+      var teksGabunganTV = arrTextFormatted.length > 0
+                           ? arrTextFormatted.join("   ◆   ")
+                           : "Selamat Datang di SD Negeri 2 Hikun";
 
       var arrSlide = [];
       document.querySelectorAll('.slide-input').forEach(function(inp) {
         if (inp.value.trim() !== "") {
-          arrSlide.push(konversiLinkDrive(inp.value.trim()));
+          arrSlide.push(normalisasiUrlMedia(inp.value));
         }
       });
 
       var payload = {
         PUTAR_LAGU: document.getElementById('selectLagu').value,
-        CUSTOM_LAGU_URL: konversiLinkDrive(document.getElementById('inCustomLagu').value),
+        CUSTOM_LAGU_URL: normalisasiUrlMedia(document.getElementById('inCustomLagu').value),
+        VIDEO_PRESETS: arrPresets,
         INFO_DARURAT: gabungDarurat,
-        RUNNING_TEXT: document.getElementById('inRunningText').value.trim() || "Selamat Datang di SD Negeri 2 Hikun",
+        RUNNING_ITEMS: arrRunningItems,
+        RUNNING_TEXT: teksGabunganTV,
         SLIDE_IMAGES: arrSlide,
+        HISTORI_DARURAT: historiDaruratList,
+        HISTORI_TEXT: historiTextList,
         LAST_UPDATED: Date.now()
       };
 
@@ -206,18 +529,15 @@
       })
       .then(function() {
         btn.disabled = false;
-        btn.innerText = "🚀 KIRIM REAL-TIME KE TV";
-        notif.style.display = "block";
-        notif.style.background = "#059669";
-        notif.innerText = "⚡ TERKIRIM! Layar TV langsung berubah dalam kurang dari 1 detik!";
+        btn.innerText = "Simpan & Terapkan ke TV";
+        renderHistori();
+        tampilkanToast("Perubahan berhasil diterapkan ke layar TV.", false);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       })
       .catch(function(err) {
         btn.disabled = false;
-        btn.innerText = "🚀 KIRIM REAL-TIME KE TV";
-        notif.style.display = "block";
-        notif.style.background = "#dc2626";
-        notif.innerText = "❌ Gagal koneksi Firebase (Cek Rules): " + err.message;
+        btn.innerText = "Simpan & Terapkan ke TV";
+        tampilkanToast("Gagal menyinkronkan data: " + err.message, true);
       });
     }
   </script>
